@@ -1,0 +1,15 @@
+# /etc/systemd/system/fridgechef.service
+[Unit]
+Description=FridgeChef (gunicorn)
+After=network.target mysql.service
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/fridgechef
+EnvironmentFile=/home/ubuntu/fridgechef/.env
+ExecStart=/home/ubuntu/fridgechef/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 application:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

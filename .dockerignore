@@ -1,0 +1,11 @@
+venv/
+.venv/
+.env
+__pycache__/
+*.pyc
+.git/
+fridgechef-eb/
+*.zip
+Jenkinsfile
+selenium-tests/
+reports/

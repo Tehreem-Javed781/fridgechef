@@ -1,0 +1,42 @@
+# FridgeChef containerized deployment: MySQL database + Flask web app.
+# Start:  docker compose -p fridgechef up -d --build
+# Stop:   docker compose -p fridgechef down
+services:
+  db:
+    image: mysql:8.0
+    container_name: fridgechef-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-RootPass2026}
+      MYSQL_DATABASE: fridgechef
+      MYSQL_USER: fridgechef
+      MYSQL_PASSWORD: ${DB_PASSWORD:-FridgeApp2026}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build: .
+    image: fridgechef-web
+    container_name: fridgechef-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: fridgechef
+      DB_USER: fridgechef
+      DB_PASSWORD: ${DB_PASSWORD:-FridgeApp2026}
+      SECRET_KEY: ${SECRET_KEY:-fridgechef-docker-secret-change-me}
+    ports:
+      - "80:8000"
+
+volumes:
+  db_data:

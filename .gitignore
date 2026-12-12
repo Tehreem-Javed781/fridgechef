@@ -1,0 +1,10 @@
+# never commit secrets or local environments
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# old Elastic Beanstalk bundle from Assignment 1
+fridgechef-eb/
+*.zip
